@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KursBank — Perbandingan Kurs Bank Indonesia</title>
+<meta name="theme-color" content="#0a0a0b">
+<meta name="description" content="Bandingkan kurs USD/SGD/EUR/JPY ke IDR realtime dari bank-bank Indonesia">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KursBank">
+
+<link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22KursBank%22%2C%22short_name%22%3A%22KursBank%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0a0b%22%2C%22theme_color%22%3A%22%230a0a0b%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%252290%2522%2520fill%253D%2522%25230a0a0b%2522%252F%253E%253Ctext%2520x%253D%2522256%2522%2520y%253D%2522340%2522%2520font-family%253D%2522serif%2522%2520font-size%253D%2522280%2522%2520text-anchor%253D%2522middle%2522%2520fill%253D%2522%252310b981%2522%2520font-style%253D%2522italic%2522%253E%2524%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D'>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='90' fill='%230a0a0b'/%3E%3Ctext x='256' y='340' font-family='serif' font-size='280' text-anchor='middle' fill='%2310b981' font-style='italic'%3E%24%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0a0a0b;
+  --bg-elevated: #131316;
+  --bg-card: #18181c;
+  --border: #27272d;
+  --border-strong: #3a3a42;
+  --text: #f5f3ee;
+  --text-muted: #8a8a93;
+  --text-dim: #5a5a63;
+  --accent: #10b981;
+  --accent-dim: #064e3b;
+  --blue: #3b82f6;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Geist', -apple-system, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+}
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "tnum";
+}
+body {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 24px 18px calc(80px + env(safe-area-inset-bottom)) 18px;
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.04) 0%, transparent 40%), var(--bg);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-style: italic;
+}
+.brand-accent { color: var(--accent); }
+.tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.cur-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.cur-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 12px 4px;
+  border-radius: 11px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.cur-btn .cur-flag { font-size: 18px; display: block; margin-bottom: 3px; line-height: 1; }
+.cur-btn .cur-code { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
+.cur-btn.active {
+  background: var(--bg-card);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--accent-dim), 0 4px 16px rgba(16,185,129,0.08);
+}
+.cur-btn:active { transform: scale(0.97); }
+
+.mm-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.mm-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.6;
+}
+.mm-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.mm-rate {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.mm-rate .unit {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 6px;
+}
+.mm-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.mm-updated {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.refresh-btn {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.refresh-btn:active { transform: scale(0.96); background: var(--bg-card); }
+.refresh-btn.loading .icon { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Status bar showing live data status */
+.status-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+}
+.status-dot.live { background: var(--accent); box-shadow: 0 0 0 3px rgba(16,185,129,0.15); animation: pulse 2s infinite; }
+.status-dot.partial { background: var(--amber); }
+.status-dot.offline { background: var(--text-dim); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.mode-toggle {
+  display: flex;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 12px;
+}
+.mode-btn {
+  flex: 1;
+  padding: 9px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.mode-btn.active {
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: 0 1px 0 var(--border-strong), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.amount-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.amount-currency {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  min-width: 58px;
+  text-align: center;
+}
+.amount-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  width: 100%;
+  min-width: 0;
+}
+.amount-input:focus { outline: none; }
+.amount-input::-webkit-outer-spin-button,
+.amount-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 4px 12px;
+}
+.section-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.link-btn:active { color: var(--text); }
+
+.banks { display: flex; flex-direction: column; gap: 10px; }
+.bank-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: relative;
+}
+.bank-card.best {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, rgba(16,185,129,0.06) 0%, var(--bg-elevated) 100%);
+}
+.bank-card.best::before {
+  content: 'BEST RATE';
+  position: absolute;
+  top: -1px; right: 14px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 0 0 5px 5px;
+  letter-spacing: 0.1em;
+}
+.bank-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.bank-name {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.source-badge {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.source-badge.live { background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid var(--accent-dim); }
+.source-badge.api { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+.source-badge.manual { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+.source-badge.est { background: var(--bg-card); color: var(--text-dim); border: 1px solid var(--border); }
+.source-badge.error { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.edit-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+}
+.edit-btn:active { background: var(--bg-card); }
+.rate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.rate-cell {
+  background: var(--bg-card);
+  padding: 10px 12px;
+}
+.rate-cell.active {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--accent-dim);
+}
+.rate-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 2px;
+}
+.rate-value {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+.rate-value.na { color: var(--text-dim); font-style: italic; }
+.rate-spread {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.rate-spread.up { color: var(--red); }
+.rate-spread.down { color: var(--accent); }
+.bank-result {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.result-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.result-value {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.result-value .small {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-right: 4px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+.modal.show { display: flex; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-content {
+  background: var(--bg-elevated);
+  width: 100%;
+  max-width: 540px;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  border-top: 1px solid var(--border-strong);
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal h3 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.modal-sub { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
+.modal-field { margin-bottom: 14px; }
+.modal-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 6px;
+  display: block;
+}
+.modal-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 500;
+}
+.modal-input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+.modal-link {
+  display: inline-block;
+  margin: 4px 0 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.modal-actions { display: flex; gap: 10px; }
+.modal-btn {
+  flex: 1;
+  padding: 13px;
+  border-radius: 10px;
+  border: none;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-cancel { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+.btn-save { background: var(--accent); color: var(--bg); }
+.btn-save:active { transform: scale(0.98); }
+
+.disclaimer {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 24px;
+  line-height: 1.6;
+}
+.disclaimer strong { color: var(--text); font-weight: 600; }
+.error { color: var(--red); font-family: var(--mono); font-size: 12px; }
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-elevated) 50%, var(--bg-card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+  display: inline-block;
+  height: 30px;
+  width: 200px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+@media (max-width: 360px) {
+  .mm-rate { font-size: 28px; }
+  body { padding: 18px 14px 80px; }
+  .cur-btn { padding: 10px 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">Kurs<span class="brand-accent">Bank</span></div>
+  <div class="tag">v2.0 · live</div>
+</div>
+
+<div class="cur-picker" id="curPicker"></div>
+
+<div class="mm-card">
+  <div class="mm-label">
+    <span>Kurs Tengah · Mid-Market</span>
+    <span id="mmPair">—</span>
+  </div>
+  <div class="mm-rate" id="midRate"><span class="skeleton"></span></div>
+  <div class="mm-meta">
+    <span class="mm-updated" id="lastUpdated">—</span>
+    <button class="refresh-btn" id="refreshBtn">
+      <span class="icon">↻</span> Refresh
+    </button>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar">
+  <span class="status-dot offline" id="statusDot"></span>
+  <span id="statusText">Memuat data bank…</span>
+</div>
+
+<div class="mode-toggle">
+  <button class="mode-btn active" data-mode="buy_fx">Beli <span id="modeCur1">USD</span></button>
+  <button class="mode-btn" data-mode="sell_fx">Jual <span id="modeCur2">USD</span></button>
+</div>
+
+<div class="amount-card">
+  <div class="amount-currency" id="amountCurrency">USD</div>
+  <input type="number" class="amount-input" id="amount" value="100" inputmode="decimal" min="0">
+</div>
+
+<div class="section-head">
+  <span class="section-title">Kurs Bank · Disortir terbaik</span>
+  <button class="link-btn" id="resetBtn">Reset</button>
+</div>
+<div class="banks" id="banks"></div>
+
+<div class="disclaimer">
+  <strong>Legenda sumber data:</strong>
+  <span class="source-badge live" style="display:inline-block;margin:2px;">LIVE</span> = scrape langsung dari website bank ·
+  <span class="source-badge api" style="display:inline-block;margin:2px;">API</span> = via api.co.id (update tiap 10 menit) ·
+  <span class="source-badge manual" style="display:inline-block;margin:2px;">MANUAL</span> = kurs yang kamu edit sendiri ·
+  <span class="source-badge est" style="display:inline-block;margin:2px;">EST</span> = estimasi dari kurs tengah + spread tipikal (belum di-scrape). Tap Edit untuk override.
+</div>
+
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <h3 id="modalTitle">Edit Kurs</h3>
+    <div class="modal-sub" id="modalSub">—</div>
+    <div class="modal-field">
+      <label class="modal-label">Kurs Beli · TT Buy (Bank beli dari kamu)</label>
+      <input type="number" class="modal-input" id="editBuy" inputmode="decimal" step="any">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Kurs Jual · TT Sell (Bank jual ke kamu)</label>
+      <input type="number" class="modal-input" id="editSell" inputmode="decimal" step="any">
+    </div>
+    <a href="#" id="bankLink" target="_blank" rel="noopener" class="modal-link">Cari kurs di Google →</a>
+    <div class="modal-actions">
+      <button class="modal-btn btn-cancel" id="cancelEdit">Batal</button>
+      <button class="modal-btn btn-save" id="saveEdit">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ----- CONFIG -----
+const CURRENCIES = [
+  { code: 'USD', flag: '🇺🇸', displayUnit: 1,   decimals: 0 },
+  { code: 'SGD', flag: '🇸🇬', displayUnit: 1,   decimals: 0 },
+  { code: 'EUR', flag: '🇪🇺', displayUnit: 1,   decimals: 0 },
+  { code: 'JPY', flag: '🇯🇵', displayUnit: 100, decimals: 0 }
+];
+
+// Banks shown in UI. `id` should match bank codes returned by /api/rates.
+// Banks without API data fall back to estimated rates (or your manual edits).
+const BANKS = [
+  { id: 'bca',     name: 'BCA',         spreadPct: 0.80 },
+  { id: 'mandiri', name: 'Mandiri',     spreadPct: 0.95 },
+  { id: 'bni',     name: 'BNI',         spreadPct: 0.90 },
+  { id: 'bri',     name: 'BRI',         spreadPct: 1.00 },
+  { id: 'cimb',    name: 'CIMB Niaga',  spreadPct: 0.97 },
+  { id: 'permata', name: 'Permata',     spreadPct: 1.05 },
+  { id: 'danamon', name: 'Danamon',     spreadPct: 1.08 },
+  { id: 'maybank', name: 'Maybank',     spreadPct: 1.10 }
+];
+
+const CURRENCY_MULT = { USD: 1.0, EUR: 1.1, SGD: 1.1, JPY: 1.4 };
+
+// ----- STATE -----
+let currency = 'USD';
+let mode = 'buy_fx';
+let midRates = {};        // mid-market rates from open.er-api.com
+let liveRates = {};       // { bca: { USD: {buy, sell}, SGD: ... }, mandiri: ... }
+let liveMeta = {};        // { bca: { fetched_at, source, error? } }
+let customRates = {};
+try { customRates = JSON.parse(localStorage.getItem('kursbank_custom_v2') || '{}'); } catch(e) {}
+
+// ----- FETCH LIVE BANK RATES -----
+async function fetchLiveRates() {
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  statusDot.className = 'status-dot offline';
+  statusText.textContent = 'Memuat data bank…';
+
+  try {
+    const res = await fetch('/api/rates', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data.banks) throw new Error('Format tidak dikenali');
+
+    liveRates = {};
+    liveMeta = {};
+    let liveCount = 0;
+    let errorCount = 0;
+
+    data.banks.forEach(b => {
+      liveMeta[b.bank] = {
+        source: b.source,
+        fetched_at: b.fetched_at,
+        error: b.error
+      };
+      if (b.error) {
+        errorCount++;
+        return;
+      }
+      const byCcy = {};
+      (b.rates || []).forEach(r => {
+        // Prefer tt_counter (matches our UI labels). Fall back to e_rate.
+        const pick = r.tt_counter || r.e_rate || r.bank_notes;
+        if (pick) byCcy[r.currency] = { buy: pick.buy, sell: pick.sell };
+      });
+      if (Object.keys(byCcy).length > 0) {
+        liveRates[b.bank] = byCcy;
+        liveCount++;
+      }
+    });
+
+    // Status indicator
+    if (liveCount === data.banks.length && errorCount === 0) {
+      statusDot.className = 'status-dot live';
+      statusText.textContent = `${liveCount} bank live · update tiap 10 menit`;
+    } else if (liveCount > 0) {
+      statusDot.className = 'status-dot partial';
+      statusText.textContent = `${liveCount} bank live · ${errorCount} error · ${BANKS.length - liveCount} estimasi`;
+    } else {
+      statusDot.className = 'status-dot offline';
+      statusText.textContent = `Semua bank gagal · pakai estimasi`;
+    }
+
+    render();
+  } catch (e) {
+    document.getElementById('statusDot').className = 'status-dot offline';
+    document.getElementById('statusText').textContent = '/api/rates tidak tersedia · pakai estimasi';
+    console.warn('Live rates failed:', e);
+    render();
+  }
+}
+
+// ----- FETCH MID-MARKET (for currency conversion + spread display) -----
+async function fetchMidRates() {
+  const btn = document.getElementById('refreshBtn');
+  const el = document.getElementById('midRate');
+  btn.classList.add('loading');
+  el.innerHTML = '<span class="skeleton"></span>';
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data.rates || !data.rates.IDR) throw new Error('Bad response');
+    const r = data.rates;
+    const usdIdr = r.IDR;
+    midRates = {
+      USD: usdIdr,
+      SGD: r.SGD ? usdIdr / r.SGD : null,
+      EUR: r.EUR ? usdIdr / r.EUR : null,
+      JPY: r.JPY ? usdIdr / r.JPY : null
+    };
+    const ts = data.time_last_update_unix ? new Date(data.time_last_update_unix * 1000) : new Date();
+    localStorage.setItem('kursbank_lastrates', JSON.stringify({ rates: midRates, ts: ts.getTime() }));
+    updateMidDisplay(ts);
+    render();
+    // Refresh live rates too
+    await fetchLiveRates();
+  } catch (e) {
+    const cached = localStorage.getItem('kursbank_lastrates');
+    if (cached) {
+      try {
+        const c = JSON.parse(cached);
+        midRates = c.rates;
+        updateMidDisplay(new Date(c.ts), true);
+        render();
+        return;
+      } catch(_) {}
+    }
+    el.innerHTML = '<span class="error">Gagal load. Cek koneksi.</span>';
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+function updateMidDisplay(ts, isCache = false) {
+  const el = document.getElementById('midRate');
+  const upd = document.getElementById('lastUpdated');
+  const pair = document.getElementById('mmPair');
+  const cur = CURRENCIES.find(c => c.code === currency);
+  const mid = midRates[currency];
+  if (mid == null) {
+    el.innerHTML = '<span class="error">Mata uang tidak tersedia</span>';
+    return;
+  }
+  const display = mid * cur.displayUnit;
+  const unitLabel = cur.displayUnit === 1 ? `/ ${currency}` : `/ ${cur.displayUnit} ${currency}`;
+  el.innerHTML = 'Rp ' + formatNumber(display, cur.decimals) + '<span class="unit">' + unitLabel + '</span>';
+  pair.textContent = currency + ' → IDR';
+  upd.textContent = (isCache ? 'Cache: ' : 'Update: ') + ts.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+// ----- HELPERS -----
+function formatNumber(n, decimals = 0) {
+  if (n == null || isNaN(n)) return '—';
+  return n.toLocaleString('id-ID', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return 'baru saja';
+  if (min < 60) return min + ' menit lalu';
+  const h = Math.floor(min / 60);
+  if (h < 24) return h + ' jam lalu';
+  return Math.floor(h / 24) + ' hari lalu';
+}
+
+// Returns { rate, source } where source is 'manual' | 'live' | 'api' | 'est'
+function getRateWithSource(bank, type, curr) {
+  // 1. Manual override always wins
+  if (customRates[curr]?.[bank.id]?.[type] != null) {
+    return { rate: customRates[curr][bank.id][type], source: 'manual' };
+  }
+  // 2. Live data from /api/rates
+  if (liveRates[bank.id]?.[curr]?.[type] != null) {
+    const meta = liveMeta[bank.id];
+    return { rate: liveRates[bank.id][curr][type], source: meta?.source === 'scrape' ? 'live' : 'api' };
+  }
+  // 3. Estimated from mid-market
+  const mid = midRates[curr];
+  if (mid == null) return { rate: null, source: 'est' };
+  const spreadAmount = mid * (bank.spreadPct / 100) * (CURRENCY_MULT[curr] || 1);
+  return {
+    rate: type === 'buy' ? (mid - spreadAmount) : (mid + spreadAmount),
+    source: 'est'
+  };
+}
+
+// ----- RENDER -----
+function render() {
+  const banksEl = document.getElementById('banks');
+  const amount = parseFloat(document.getElementById('amount').value) || 0;
+  const cur = CURRENCIES.find(c => c.code === currency);
+  const mid = midRates[currency];
+  const activeType = mode === 'buy_fx' ? 'sell' : 'buy';
+
+  if (mid == null) {
+    banksEl.innerHTML = '<div class="bank-card"><div class="rate-label">Menunggu kurs tengah…</div></div>';
+    return;
+  }
+
+  const rows = BANKS.map(b => {
+    const buyData = getRateWithSource(b, 'buy', currency);
+    const sellData = getRateWithSource(b, 'sell', currency);
+    return {
+      bank: b,
+      buy: buyData.rate,
+      sell: sellData.rate,
+      source: buyData.source, // both should match
+      meta: liveMeta[b.id]
+    };
+  }).filter(r => r.buy != null && r.sell != null);
+
+  // Sort: best first
+  rows.sort((a, b) => {
+    const av = activeType === 'sell' ? a.sell : -a.buy;
+    const bv = activeType === 'sell' ? b.sell : -b.buy;
+    return av - bv;
+  });
+
+  const bestVal = activeType === 'sell' ? rows[0].sell : rows[0].buy;
+
+  banksEl.innerHTML = rows.map(r => {
+    const activeRate = activeType === 'sell' ? r.sell : r.buy;
+    const isBest = Math.abs(activeRate - bestVal) < 0.01;
+    const buyDisplay = r.buy * cur.displayUnit;
+    const sellDisplay = r.sell * cur.displayUnit;
+    const converted = mode === 'buy_fx' ? amount * r.sell : amount * r.buy;
+    const buySpreadPct = (mid - r.buy) / mid * 100;
+    const sellSpreadPct = (r.sell - mid) / mid * 100;
+    const unitLabel = cur.displayUnit === 1 ? '' : ` <span style="color:var(--text-dim);font-size:9px">/${cur.displayUnit}</span>`;
+
+    const sourceBadge = {
+      live: '<span class="source-badge live">● LIVE</span>',
+      api: '<span class="source-badge api">● API</span>',
+      manual: '<span class="source-badge manual">✎ MANUAL</span>',
+      est: '<span class="source-badge est">≈ EST</span>'
+    }[r.source] || '';
+
+    const errorBadge = r.meta?.error && r.source === 'est'
+      ? `<span class="source-badge error" title="${r.meta.error}">⚠ ERR</span>`
+      : '';
+
+    const ageInfo = (r.source === 'live' || r.source === 'api') && r.meta?.fetched_at
+      ? `<div style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-top:6px;">↻ ${timeAgo(r.meta.fetched_at)}</div>`
+      : '';
+
+    return `
+      <div class="bank-card ${isBest ? 'best' : ''}">
+        <div class="bank-top">
+          <div class="bank-name">${r.bank.name} ${sourceBadge}${errorBadge}</div>
+          <button class="edit-btn" data-bank="${r.bank.id}">EDIT</button>
+        </div>
+        <div class="rate-grid">
+          <div class="rate-cell ${activeType === 'buy' ? 'active' : ''}">
+            <div class="rate-label">TT Buy${unitLabel}</div>
+            <div class="rate-value">${formatNumber(buyDisplay, cur.decimals)}</div>
+            <div class="rate-spread down">−${buySpreadPct.toFixed(2)}%</div>
+          </div>
+          <div class="rate-cell ${activeType === 'sell' ? 'active' : ''}">
+            <div class="rate-label">TT Sell${unitLabel}</div>
+            <div class="rate-value">${formatNumber(sellDisplay, cur.decimals)}</div>
+            <div class="rate-spread up">+${sellSpreadPct.toFixed(2)}%</div>
+          </div>
+        </div>
+        ${ageInfo}
+        <div class="bank-result">
+          <span class="result-label">${mode === 'buy_fx' ? 'Bayar' : 'Terima'}</span>
+          <span class="result-value"><span class="small">Rp</span>${formatNumber(converted, 0)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => openEdit(btn.dataset.bank));
+  });
+}
+
+function renderCurrencyPicker() {
+  const el = document.getElementById('curPicker');
+  el.innerHTML = CURRENCIES.map(c => `
+    <button class="cur-btn ${c.code === currency ? 'active' : ''}" data-cur="${c.code}">
+      <span class="cur-flag">${c.flag}</span>
+      <span class="cur-code">${c.code}</span>
+    </button>
+  `).join('');
+  el.querySelectorAll('.cur-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currency = btn.dataset.cur;
+      renderCurrencyPicker();
+      updateUIForCurrency();
+      if (midRates[currency]) updateMidDisplay(new Date());
+      render();
+    });
+  });
+}
+
+function updateUIForCurrency() {
+  document.getElementById('amountCurrency').textContent = currency;
+  document.getElementById('modeCur1').textContent = currency;
+  document.getElementById('modeCur2').textContent = currency;
+}
+
+function openEdit(bankId) {
+  const bank = BANKS.find(b => b.id === bankId);
+  if (!bank) return;
+  const cur = CURRENCIES.find(c => c.code === currency);
+  document.getElementById('modalTitle').textContent = bank.name + ' · ' + currency;
+  document.getElementById('modalSub').textContent = cur.displayUnit === 1
+    ? 'Isi rate per 1 ' + currency
+    : 'Isi rate per ' + cur.displayUnit + ' ' + currency + ' (konvensi bank ID)';
+  const buyData = getRateWithSource(bank, 'buy', currency);
+  const sellData = getRateWithSource(bank, 'sell', currency);
+  document.getElementById('editBuy').value = buyData.rate != null ? (buyData.rate * cur.displayUnit).toFixed(cur.decimals) : '';
+  document.getElementById('editSell').value = sellData.rate != null ? (sellData.rate * cur.displayUnit).toFixed(cur.decimals) : '';
+  const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent('kurs ' + currency + ' ' + bank.name + ' hari ini');
+  document.getElementById('bankLink').href = searchUrl;
+  document.getElementById('bankLink').textContent = 'Cari kurs ' + currency + ' ' + bank.name + ' di Google →';
+  const modal = document.getElementById('editModal');
+  modal.classList.add('show');
+  modal.dataset.bank = bankId;
+}
+
+document.getElementById('saveEdit').addEventListener('click', () => {
+  const bankId = document.getElementById('editModal').dataset.bank;
+  const cur = CURRENCIES.find(c => c.code === currency);
+  const buyDisplay = parseFloat(document.getElementById('editBuy').value);
+  const sellDisplay = parseFloat(document.getElementById('editSell').value);
+  if (buyDisplay > 0 && sellDisplay > 0) {
+    if (!customRates[currency]) customRates[currency] = {};
+    customRates[currency][bankId] = {
+      buy: buyDisplay / cur.displayUnit,
+      sell: sellDisplay / cur.displayUnit
+    };
+    localStorage.setItem('kursbank_custom_v2', JSON.stringify(customRates));
+  }
+  document.getElementById('editModal').classList.remove('show');
+  render();
+});
+
+document.getElementById('cancelEdit').addEventListener('click', () => {
+  document.getElementById('editModal').classList.remove('show');
+});
+
+document.getElementById('editModal').addEventListener('click', (e) => {
+  if (e.target.id === 'editModal') document.getElementById('editModal').classList.remove('show');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!customRates[currency] || Object.keys(customRates[currency]).length === 0) {
+    alert('Tidak ada kurs custom untuk ' + currency);
+    return;
+  }
+  if (confirm('Reset semua kurs custom untuk ' + currency + '?')) {
+    delete customRates[currency];
+    localStorage.setItem('kursbank_custom_v2', JSON.stringify(customRates));
+    render();
+  }
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    render();
+  });
+});
+
+document.getElementById('amount').addEventListener('input', render);
+document.getElementById('refreshBtn').addEventListener('click', fetchMidRates);
+
+// Service worker for offline cache
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'kursbank-v2';
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => self.clients.claim());
+    self.addEventListener('fetch', e => {
+      if (e.request.method !== 'GET') return;
+      e.respondWith(
+        caches.open(CACHE).then(cache =>
+          cache.match(e.request).then(cached =>
+            fetch(e.request).then(res => {
+              if (res.ok) cache.put(e.request, res.clone());
+              return res;
+            }).catch(() => cached || new Response('Offline'))
+          )
+        )
+      );
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+
+// Init
+renderCurrencyPicker();
+updateUIForCurrency();
+fetchMidRates();
+fetchLiveRates();
+</script>
+
+</body>
+</html>
